@@ -1,0 +1,12 @@
+﻿target/
+.git/
+.idea/
+.vscode/
+*.iml
+*.log
+.env
+.env.*
+!.env.example
+
+Consultas_SimiPet.sql
+Enlace.txt

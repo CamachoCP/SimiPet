@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: sidebar(${activo})}"></aside>
+    <div class="main">
+        <header th:replace="~{fragments/layout :: topbar}"></header>
+        <main class="content">
+            <div class="page-head">
+                <div>
+                    <h1 th:text="${pageTitle}">Nuevo personal</h1>
+                    <p th:text="${pageSubtitle}">Datos del miembro del personal</p>
+                </div>
+                <a class="btn btn-ghost" th:href="@{/personal}">Volver</a>
+            </div>
+            <div th:replace="~{fragments/layout :: flash}"></div>
+
+            <section class="card form-card">
+                <form method="post"
+                      th:action="${edicion} ? @{/personal/{id}(id=${form.personalId})} : @{/personal}"
+                      th:object="${form}">
+                    <div class="form-grid">
+                        <div class="field">
+                            <label for="nombre">Nombre *</label>
+                            <input id="nombre" type="text" th:field="*{nombre}" maxlength="50">
+                            <span class="error" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}"></span>
+                        </div>
+                        <div class="field">
+                            <label for="apellidoP">Apellido paterno *</label>
+                            <input id="apellidoP" type="text" th:field="*{apellidoP}" maxlength="50">
+                            <span class="error" th:if="${#fields.hasErrors('apellidoP')}" th:errors="*{apellidoP}"></span>
+                        </div>
+                        <div class="field">
+                            <label for="apellidoM">Apellido materno</label>
+                            <input id="apellidoM" type="text" th:field="*{apellidoM}" maxlength="50">
+                            <span class="error" th:if="${#fields.hasErrors('apellidoM')}" th:errors="*{apellidoM}"></span>
+                        </div>
+                        <div class="field">
+                            <label for="cargo">Cargo *</label>
+                            <select id="cargo" th:field="*{cargo}">
+                                <option value="">Seleccione un cargo</option>
+                                <option value="Veterinario">Veterinario</option>
+                                <option value="Asistente">Asistente</option>
+                            </select>
+                            <span class="error" th:if="${#fields.hasErrors('cargo')}" th:errors="*{cargo}"></span>
+                        </div>
+                        <div class="field">
+                            <label for="telefono">Teléfono *</label>
+                            <input id="telefono" type="text" th:field="*{telefono}" maxlength="15" placeholder="Solo dígitos">
+                            <span class="error" th:if="${#fields.hasErrors('telefono')}" th:errors="*{telefono}"></span>
+                        </div>
+                        <div class="field">
+                            <label for="correo">Correo *</label>
+                            <input id="correo" type="email" th:field="*{correo}" maxlength="100">
+                            <span class="error" th:if="${#fields.hasErrors('correo')}" th:errors="*{correo}"></span>
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <a class="btn btn-ghost" th:href="@{/personal}">Cancelar</a>
+                        <button type="submit" class="btn btn-primary"
+                                th:text="${edicion} ? 'Guardar cambios' : 'Registrar personal'">Guardar</button>
+                    </div>
+                </form>
+            </section>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: modal}"></div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

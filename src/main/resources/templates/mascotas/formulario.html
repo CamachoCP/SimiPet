@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: sidebar(${activo})}"></aside>
+    <div class="main">
+        <header th:replace="~{fragments/layout :: topbar}"></header>
+        <main class="content">
+            <div class="page-head">
+                <div>
+                    <h1 th:text="${pageTitle}">Nueva mascota</h1>
+                    <p th:text="${pageSubtitle}">Datos de la mascota</p>
+                </div>
+                <a class="btn btn-ghost" th:href="@{/mascotas}">Volver</a>
+            </div>
+            <div th:replace="~{fragments/layout :: flash}"></div>
+
+            <section class="card form-card">
+                <form method="post"
+                      th:action="${edicion} ? @{/mascotas/{id}(id=${form.mascotaId})} : @{/mascotas}"
+                      th:object="${form}">
+                    <div class="form-grid">
+                        <div class="field field-wide">
+                            <label for="clienteId">Cliente *</label>
+                            <select id="clienteId" th:field="*{clienteId}">
+                                <option value="">Seleccione un cliente</option>
+                                <option th:each="c : ${clientes}" th:value="${c.id}" th:text="${c.texto}">Cliente</option>
+                            </select>
+                            <span class="error" th:if="${#fields.hasErrors('clienteId')}" th:errors="*{clienteId}"></span>
+                        </div>
+                        <div class="field">
+                            <label for="mascotaNombre">Nombre *</label>
+                            <input id="mascotaNombre" type="text" th:field="*{mascotaNombre}" maxlength="50">
+                            <span class="error" th:if="${#fields.hasErrors('mascotaNombre')}" th:errors="*{mascotaNombre}"></span>
+                        </div>
+                        <div class="field">
+                            <label for="mascotaEspecie">Especie *</label>
+                            <input id="mascotaEspecie" type="text" th:field="*{mascotaEspecie}" maxlength="30">
+                            <span class="error" th:if="${#fields.hasErrors('mascotaEspecie')}" th:errors="*{mascotaEspecie}"></span>
+                        </div>
+                        <div class="field">
+                            <label for="mascotaSexo">Sexo *</label>
+                            <select id="mascotaSexo" th:field="*{mascotaSexo}">
+                                <option value="">Seleccione</option>
+                                <option value="M">Macho</option>
+                                <option value="H">Hembra</option>
+                            </select>
+                            <span class="error" th:if="${#fields.hasErrors('mascotaSexo')}" th:errors="*{mascotaSexo}"></span>
+                        </div>
+                        <div class="field">
+                            <label for="mascotaEdad">Edad (años) *</label>
+                            <input id="mascotaEdad" type="number" min="0" max="999" th:field="*{mascotaEdad}">
+                            <span class="error" th:if="${#fields.hasErrors('mascotaEdad')}" th:errors="*{mascotaEdad}"></span>
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <a class="btn btn-ghost" th:href="@{/mascotas}">Cancelar</a>
+                        <button type="submit" class="btn btn-primary"
+                                th:text="${edicion} ? 'Guardar cambios' : 'Registrar mascota'">Guardar</button>
+                    </div>
+                </form>
+            </section>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: modal}"></div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

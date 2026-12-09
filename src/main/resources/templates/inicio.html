@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: sidebar(${activo})}"></aside>
+    <div class="main">
+        <header th:replace="~{fragments/layout :: topbar}"></header>
+        <main class="content">
+            <div class="page-head">
+                <h1 th:text="${pageTitle}">Inicio</h1>
+                <p th:text="${pageSubtitle}">Resumen general</p>
+            </div>
+            <div th:replace="~{fragments/layout :: flash}"></div>
+
+            <section class="cards">
+                <article class="card stat">
+                    <span class="stat-label">Clientes activos</span>
+                    <span class="stat-value" th:text="${resumen.clientesActivos}">0</span>
+                    <a class="stat-link" th:href="@{/clientes}">Ver clientes</a>
+                </article>
+                <article class="card stat">
+                    <span class="stat-label">Mascotas activas</span>
+                    <span class="stat-value" th:text="${resumen.mascotasActivas}">0</span>
+                    <a class="stat-link" th:href="@{/mascotas}">Ver mascotas</a>
+                </article>
+                <article class="card stat">
+                    <span class="stat-label">Personal activo</span>
+                    <span class="stat-value" th:text="${resumen.personalActivo}">0</span>
+                    <a class="stat-link" th:href="@{/personal}">Ver personal</a>
+                </article>
+                <article class="card stat">
+                    <span class="stat-label">Citas pendientes</span>
+                    <span class="stat-value" th:text="${resumen.citasPendientes}">0</span>
+                    <a class="stat-link" th:href="@{/citas(estado='Pendiente')}">Ver citas</a>
+                </article>
+                <article class="card stat">
+                    <span class="stat-label">Citas completadas</span>
+                    <span class="stat-value" th:text="${resumen.citasCompletadas}">0</span>
+                    <a class="stat-link" th:href="@{/citas(estado='Completada')}">Ver citas</a>
+                </article>
+                <article class="card stat stat-warn">
+                    <span class="stat-label">Citas sin personal</span>
+                    <span class="stat-value" th:text="${resumen.citasSinPersonal}">0</span>
+                    <a class="stat-link" th:href="@{/asignaciones}">Asignar personal</a>
+                </article>
+                <article class="card stat">
+                    <span class="stat-label">Servicios activos</span>
+                    <span class="stat-value" th:text="${resumen.serviciosActivos}">0</span>
+                    <a class="stat-link" th:href="@{/servicios}">Ver servicios</a>
+                </article>
+                <article class="card stat">
+                    <span class="stat-label">Diagnósticos registrados</span>
+                    <span class="stat-value" th:text="${resumen.diagnosticosRegistrados}">0</span>
+                    <a class="stat-link" th:href="@{/diagnosticos}">Ver diagnósticos</a>
+                </article>
+            </section>
+
+            <section class="card">
+                <div class="card-head">
+                    <h2>Próximas citas</h2>
+                    <a class="btn btn-ghost btn-sm" th:href="@{/citas}">Ver todas</a>
+                </div>
+                <div class="table-wrap" th:if="${!proximasCitas.isEmpty()}">
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Hora</th>
+                            <th>Mascota</th>
+                            <th>Cliente</th>
+                            <th>Motivo</th>
+                            <th>Personal</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="c : ${proximasCitas}">
+                            <td th:text="${c.fechaTexto}">01/01/2026</td>
+                            <td th:text="${c.hora}">09:00</td>
+                            <td th:text="${c.mascotaNombre}">Firulais</td>
+                            <td th:text="${c.clienteNombre}">Cliente</td>
+                            <td th:text="${c.motivo}">Consulta</td>
+                            <td>
+                                <span th:if="${c.conPersonal}" th:text="${c.personalAsignado}">Dra. Pérez</span>
+                                <span th:unless="${c.conPersonal}" class="badge badge-warn">Sin personal</span>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p class="empty" th:if="${proximasCitas.isEmpty()}">No hay citas pendientes próximas.</p>
+            </section>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: modal}"></div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

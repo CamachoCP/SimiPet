@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: sidebar(${activo})}"></aside>
+    <div class="main">
+        <header th:replace="~{fragments/layout :: topbar}"></header>
+        <main class="content">
+            <div class="page-head">
+                <div>
+                    <h1 th:text="${pageTitle}">Nuevo diagnóstico</h1>
+                    <p th:text="${pageSubtitle}">Registrar el diagnóstico de una cita pendiente</p>
+                </div>
+                <a class="btn btn-ghost" th:href="@{/diagnosticos}">Volver</a>
+            </div>
+            <div th:replace="~{fragments/layout :: flash}"></div>
+
+            <section class="card form-card">
+                <p class="hint">Registre el diagnóstico de la consulta. Al guardarlo, la cita cambiará
+                    automáticamente a estado <strong>Completada</strong>.</p>
+                <form method="post" th:action="@{/diagnosticos}" th:object="${form}">
+                    <div class="form-grid">
+                        <div class="field field-wide">
+                            <label for="citaId">Cita pendiente *</label>
+                            <select id="citaId" th:field="*{citaId}">
+                                <option value="">Seleccione una cita</option>
+                                <option th:each="c : ${citas}" th:value="${c.id}" th:text="${c.texto}">Cita</option>
+                            </select>
+                            <span class="error" th:if="${#fields.hasErrors('citaId')}" th:errors="*{citaId}"></span>
+                            <span class="field-hint" th:if="${#lists.isEmpty(citas)}">
+                                No hay citas pendientes disponibles para diagnosticar.
+                            </span>
+                        </div>
+                        <div class="field field-wide">
+                            <label for="descripcion">Descripción del diagnóstico *</label>
+                            <textarea id="descripcion" rows="4" th:field="*{descripcion}" maxlength="250"
+                                      placeholder="Detalle del diagnóstico"></textarea>
+                            <span class="error" th:if="${#fields.hasErrors('descripcion')}" th:errors="*{descripcion}"></span>
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <a class="btn btn-ghost" th:href="@{/diagnosticos}">Cancelar</a>
+                        <button type="submit" class="btn btn-primary">Registrar diagnóstico</button>
+                    </div>
+                </form>
+            </section>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: modal}"></div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

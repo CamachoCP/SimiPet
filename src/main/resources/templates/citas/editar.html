@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: sidebar(${activo})}"></aside>
+    <div class="main">
+        <header th:replace="~{fragments/layout :: topbar}"></header>
+        <main class="content">
+            <div class="page-head">
+                <div>
+                    <h1 th:text="${pageTitle}">Reprogramar cita</h1>
+                    <p th:text="${pageSubtitle}">Actualizar fecha, hora y motivo de la cita</p>
+                </div>
+                <a class="btn btn-ghost" th:href="@{/citas}">Volver</a>
+            </div>
+            <div th:replace="~{fragments/layout :: flash}"></div>
+
+            <section class="card">
+                <div class="detail-grid">
+                    <div class="detail">
+                        <span class="detail-label">Mascota</span>
+                        <span class="detail-value" th:text="${cita.mascotaNombre}">Firulais</span>
+                    </div>
+                    <div class="detail">
+                        <span class="detail-label">Cliente</span>
+                        <span class="detail-value" th:text="${cita.clienteNombre}">Cliente</span>
+                    </div>
+                    <div class="detail">
+                        <span class="detail-label">Estado</span>
+                        <span class="badge badge-warn" th:text="${cita.citaEstado}">Pendiente</span>
+                    </div>
+                    <div class="detail">
+                        <span class="detail-label">Programación actual</span>
+                        <span class="detail-value">
+                            <span th:text="${cita.fechaTexto}">01/01/2026</span>
+                            <span th:text="' · ' + ${cita.citaHora}"> · 09:00</span>
+                        </span>
+                    </div>
+                </div>
+            </section>
+
+            <section class="card form-card">
+                <form method="post" th:action="@{/citas/{id}(id=${form.citaId})}" th:object="${form}">
+                    <input type="hidden" th:field="*{citaId}">
+                    <span class="error" th:if="${#fields.hasErrors('citaId')}" th:errors="*{citaId}"></span>
+                    <div class="form-grid">
+                        <div class="field">
+                            <label for="fecha">Fecha *</label>
+                            <input id="fecha" type="date" th:field="*{fecha}">
+                            <span class="error" th:if="${#fields.hasErrors('fecha')}" th:errors="*{fecha}"></span>
+                        </div>
+                        <div class="field">
+                            <label for="hora">Hora *</label>
+                            <input id="hora" type="time" th:field="*{hora}">
+                            <span class="error" th:if="${#fields.hasErrors('hora')}" th:errors="*{hora}"></span>
+                        </div>
+                        <div class="field field-wide">
+                            <label for="motivo">Motivo *</label>
+                            <textarea id="motivo" rows="3" th:field="*{motivo}" maxlength="150"></textarea>
+                            <span class="error" th:if="${#fields.hasErrors('motivo')}" th:errors="*{motivo}"></span>
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <a class="btn btn-ghost" th:href="@{/citas}">Cancelar</a>
+                        <button type="submit" class="btn btn-primary">Guardar cambios</button>
+                    </div>
+                </form>
+            </section>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: modal}"></div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

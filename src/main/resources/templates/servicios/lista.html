@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: sidebar(${activo})}"></aside>
+    <div class="main">
+        <header th:replace="~{fragments/layout :: topbar}"></header>
+        <main class="content">
+            <div class="page-head">
+                <div>
+                    <h1 th:text="${pageTitle}">Servicios</h1>
+                    <p th:text="${pageSubtitle}">Catálogo de servicios del hospital</p>
+                </div>
+                <a class="btn btn-primary" th:href="@{/servicios/nuevo}">+ Nuevo servicio</a>
+            </div>
+            <div th:replace="~{fragments/layout :: flash}"></div>
+
+            <form class="filters" method="get" th:action="@{/servicios}">
+                <input type="text" name="q" th:value="${q}" placeholder="Buscar servicio por nombre">
+                <select name="estado">
+                    <option value="todos" th:selected="${estado == 'todos'}">Todos</option>
+                    <option value="activos" th:selected="${estado == 'activos'}">Activos</option>
+                    <option value="inactivos" th:selected="${estado == 'inactivos'}">Inactivos</option>
+                </select>
+                <button type="submit" class="btn btn-ghost">Buscar</button>
+            </form>
+
+            <section class="card">
+                <div class="table-wrap" th:if="${!servicios.isEmpty()}">
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>Servicio</th>
+                            <th>Registro</th>
+                            <th>Estado</th>
+                            <th class="col-actions">Acciones</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="s : ${servicios}">
+                            <td th:text="${s.servicioNombre}">Consulta</td>
+                            <td th:text="${s.fechaRegistroTexto}">01/01/2026</td>
+                            <td>
+                                <span class="badge badge-ok" th:if="${s.activa}">Activo</span>
+                                <span class="badge badge-off" th:unless="${s.activa}">Inactivo</span>
+                            </td>
+                            <td class="col-actions">
+                                <div class="row-actions">
+                                    <a class="btn btn-ghost btn-sm" th:href="@{/servicios/{id}/editar(id=${s.servicioId})}">Editar</a>
+                                    <form method="post" th:action="@{/servicios/{id}/estado(id=${s.servicioId})}"
+                                          th:attr="data-confirm=${s.activa
+                                              ? '¿Desactivar este servicio? Solo se desactivarán los detalles de citas pendientes; el historial completado se conserva.'
+                                              : '¿Reactivar este servicio?'}">
+                                        <input type="hidden" name="activo" th:value="${!s.activa}">
+                                        <button type="submit" class="btn btn-sm"
+                                                th:classappend="${s.activa} ? 'btn-danger' : 'btn-accent'"
+                                                th:text="${s.activa} ? 'Desactivar' : 'Reactivar'">Desactivar</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p class="empty" th:if="${servicios.isEmpty()}">No se encontraron servicios con los filtros aplicados.</p>
+            </section>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: modal}"></div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

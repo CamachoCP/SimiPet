@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: sidebar(${activo})}"></aside>
+    <div class="main">
+        <header th:replace="~{fragments/layout :: topbar}"></header>
+        <main class="content">
+            <div class="page-head">
+                <div>
+                    <h1 th:text="${pageTitle}">Mascotas</h1>
+                    <p th:text="${pageSubtitle}">Registro de mascotas</p>
+                </div>
+                <div class="row-actions">
+                    <a class="btn btn-ghost" th:href="@{/mascotas/nuevo-cliente}">+ Cliente y mascota</a>
+                    <a class="btn btn-primary" th:href="@{/mascotas/nuevo}">+ Nueva mascota</a>
+                </div>
+            </div>
+            <div th:replace="~{fragments/layout :: flash}"></div>
+
+            <form class="filters" method="get" th:action="@{/mascotas}">
+                <input type="text" name="q" th:value="${q}" placeholder="Buscar por nombre, especie o dueño">
+                <select name="clienteId">
+                    <option value="">Todos los clientes</option>
+                    <option th:each="c : ${clientes}" th:value="${c.id}" th:text="${c.texto}"
+                            th:selected="${clienteId != null and clienteId == c.id}">Cliente</option>
+                </select>
+                <select name="estado">
+                    <option value="todos" th:selected="${estado == 'todos'}">Todos</option>
+                    <option value="activos" th:selected="${estado == 'activos'}">Activas</option>
+                    <option value="inactivos" th:selected="${estado == 'inactivos'}">Inactivas</option>
+                </select>
+                <button type="submit" class="btn btn-ghost">Buscar</button>
+            </form>
+
+            <section class="card">
+                <div class="table-wrap" th:if="${!mascotas.isEmpty()}">
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>Mascota</th>
+                            <th>Especie</th>
+                            <th>Sexo</th>
+                            <th>Edad</th>
+                            <th>Dueño</th>
+                            <th>Estado</th>
+                            <th class="col-actions">Acciones</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="m : ${mascotas}">
+                            <td th:text="${m.mascotaNombre}">Firulais</td>
+                            <td th:text="${m.mascotaEspecie}">Perro</td>
+                            <td th:text="${m.sexoDescripcion}">Macho</td>
+                            <td th:text="${m.mascotaEdad}">3</td>
+                            <td th:text="${m.clienteNombre}">Cliente</td>
+                            <td>
+                                <span class="badge badge-ok" th:if="${m.activa}">Activa</span>
+                                <span class="badge badge-off" th:unless="${m.activa}">Inactiva</span>
+                            </td>
+                            <td class="col-actions">
+                                <div class="row-actions">
+                                    <a class="btn btn-ghost btn-sm" th:href="@{/mascotas/{id}/editar(id=${m.mascotaId})}">Editar</a>
+                                    <form method="post" th:action="@{/mascotas/{id}/estado(id=${m.mascotaId})}"
+                                          th:attr="data-confirm=${m.activa ? '¿Desactivar la mascota?' : '¿Reactivar la mascota?'}">
+                                        <input type="hidden" name="activo" th:value="${!m.activa}">
+                                        <button type="submit" class="btn btn-sm"
+                                                th:classappend="${m.activa} ? 'btn-danger' : 'btn-accent'"
+                                                th:text="${m.activa} ? 'Desactivar' : 'Reactivar'">Desactivar</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p class="empty" th:if="${mascotas.isEmpty()}">No se encontraron mascotas con los filtros aplicados.</p>
+            </section>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: modal}"></div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

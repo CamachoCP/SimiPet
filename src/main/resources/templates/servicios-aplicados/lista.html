@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: sidebar(${activo})}"></aside>
+    <div class="main">
+        <header th:replace="~{fragments/layout :: topbar}"></header>
+        <main class="content">
+            <div class="page-head">
+                <div>
+                    <h1 th:text="${pageTitle}">Servicios aplicados</h1>
+                    <p th:text="${pageSubtitle}">Tratamientos y servicios asociados a cada diagnóstico</p>
+                </div>
+                <a class="btn btn-primary" th:href="@{/servicios-aplicados/nuevo}">+ Nuevo servicio aplicado</a>
+            </div>
+            <div th:replace="~{fragments/layout :: flash}"></div>
+
+            <form class="filters" method="get" th:action="@{/servicios-aplicados}">
+                <input type="text" name="q" th:value="${q}" placeholder="Buscar por diagnóstico, mascota o servicio">
+                <select name="diagnosticoId">
+                    <option value="">Todos los diagnósticos</option>
+                    <option th:each="d : ${diagnosticos}" th:value="${d.id}" th:text="${d.texto}"
+                            th:selected="${diagnosticoId != null and diagnosticoId == d.id}">Diagnóstico</option>
+                </select>
+                <select name="servicioId">
+                    <option value="">Todos los servicios</option>
+                    <option th:each="s : ${servicios}" th:value="${s.id}" th:text="${s.texto}"
+                            th:selected="${servicioId != null and servicioId == s.id}">Servicio</option>
+                </select>
+                <button type="submit" class="btn btn-ghost">Buscar</button>
+            </form>
+
+            <section class="card">
+                <div class="table-wrap" th:if="${!detalles.isEmpty()}">
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>Fecha dx</th>
+                            <th>Diagnóstico</th>
+                            <th>Mascota</th>
+                            <th>Servicio</th>
+                            <th>Indicación</th>
+                            <th>Dosis</th>
+                            <th>Estado cita</th>
+                            <th>Estado servicio</th>
+                            <th class="col-actions">Acciones</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="d : ${detalles}">
+                            <td th:text="${d.fechaDiagnosticoTexto}">01/01/2026</td>
+                            <td class="cell-long" th:text="${d.diagnostico}">Diagnóstico</td>
+                            <td th:text="${d.nombreMascota}">Firulais</td>
+                            <td th:text="${d.servicio}">Consulta</td>
+                            <td class="cell-long" th:text="${d.indicacion}">Indicación</td>
+                            <td th:text="${d.dosis}">1 tableta</td>
+                            <td>
+                                <span class="badge badge-warn" th:if="${d.estadoCita == 'Pendiente'}">Pendiente</span>
+                                <span class="badge badge-ok" th:if="${d.estadoCita == 'Completada'}">Completada</span>
+                                <span class="badge badge-off" th:if="${d.estadoCita == 'Cancelada'}">Cancelada</span>
+                            </td>
+                            <td>
+                                <span class="badge badge-ok" th:if="${d.activo}">Activo</span>
+                                <span class="badge badge-off" th:unless="${d.activo}">Desactivado</span>
+                            </td>
+                            <td class="col-actions">
+                                <a class="btn btn-ghost btn-sm"
+                                   th:href="@{/diagnosticos/{id}/tratamientos(id=${d.idDiagnostico})}">Ver diagnóstico</a>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p class="empty" th:if="${detalles.isEmpty()}">No se encontraron servicios aplicados con los filtros seleccionados.</p>
+            </section>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: modal}"></div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

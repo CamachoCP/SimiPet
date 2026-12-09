@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: sidebar(${activo})}"></aside>
+    <div class="main">
+        <header th:replace="~{fragments/layout :: topbar}"></header>
+        <main class="content">
+            <div class="page-head">
+                <div>
+                    <h1 th:text="${pageTitle}">Citas</h1>
+                    <p th:text="${pageSubtitle}">Programación y seguimiento de citas</p>
+                </div>
+                <a class="btn btn-primary" th:href="@{/citas/nueva}">+ Nueva cita</a>
+            </div>
+            <div th:replace="~{fragments/layout :: flash}"></div>
+
+            <section class="cards cards-compact">
+                <article class="card stat stat-sm">
+                    <span class="stat-label">Pendientes</span>
+                    <span class="stat-value" th:text="${totalPendientes}">0</span>
+                </article>
+                <article class="card stat stat-sm">
+                    <span class="stat-label">Completadas</span>
+                    <span class="stat-value" th:text="${totalCompletadas}">0</span>
+                </article>
+                <article class="card stat stat-sm">
+                    <span class="stat-label">Canceladas</span>
+                    <span class="stat-value" th:text="${totalCanceladas}">0</span>
+                </article>
+                <article class="card stat stat-sm stat-warn">
+                    <span class="stat-label">Sin personal</span>
+                    <span class="stat-value" th:text="${totalSinPersonal}">0</span>
+                </article>
+            </section>
+
+            <form class="filters" method="get" th:action="@{/citas}">
+                <input type="text" name="q" th:value="${q}" placeholder="Buscar por mascota, dueño o motivo">
+                <select name="estado">
+                    <option value="todas" th:selected="${estado == 'todas'}">Todas</option>
+                    <option value="Pendiente" th:selected="${estado == 'Pendiente'}">Pendientes</option>
+                    <option value="Completada" th:selected="${estado == 'Completada'}">Completadas</option>
+                    <option value="Cancelada" th:selected="${estado == 'Cancelada'}">Canceladas</option>
+                </select>
+                <input type="date" name="fecha" th:value="${fecha}">
+                <label class="check">
+                    <input type="checkbox" name="sinPersonal" value="true" th:checked="${sinPersonal}">
+                    Solo sin personal
+                </label>
+                <button type="submit" class="btn btn-ghost">Buscar</button>
+            </form>
+
+            <section class="card">
+                <div class="table-wrap" th:if="${!citas.isEmpty()}">
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Hora</th>
+                            <th>Mascota</th>
+                            <th>Cliente</th>
+                            <th>Motivo</th>
+                            <th>Personal</th>
+                            <th>Estado</th>
+                            <th class="col-actions">Acciones</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="c : ${citas}">
+                            <td th:text="${c.fechaTexto}">01/01/2026</td>
+                            <td th:text="${c.hora}">09:00</td>
+                            <td>
+                                <span th:text="${c.mascotaNombre}">Firulais</span>
+                                <span class="cell-sub" th:text="${c.especie}">Perro</span>
+                            </td>
+                            <td>
+                                <span th:text="${c.clienteNombre}">Cliente</span>
+                                <span class="cell-sub" th:text="${c.telefonoCliente}">555</span>
+                            </td>
+                            <td th:text="${c.motivo}">Consulta</td>
+                            <td>
+                                <span th:if="${c.conPersonal}" th:text="${c.personalAsignado}">Dra. Pérez</span>
+                                <a th:unless="${c.conPersonal}" class="badge badge-warn" th:href="@{/asignaciones}">Sin personal</a>
+                            </td>
+                            <td>
+                                <span class="badge badge-warn" th:if="${c.estado == 'Pendiente'}">Pendiente</span>
+                                <span class="badge badge-ok" th:if="${c.estado == 'Completada'}">Completada</span>
+                                <span class="badge badge-off" th:if="${c.estado == 'Cancelada'}">Cancelada</span>
+                            </td>
+                            <td class="col-actions">
+                                <div class="row-actions" th:if="${c.estado == 'Pendiente'}">
+                                    <a class="btn btn-ghost btn-sm" th:href="@{/citas/{id}/editar(id=${c.citaId})}">Reprogramar</a>
+                                    <form method="post" th:action="@{/citas/{id}/cancelar(id=${c.citaId})}"
+                                          data-confirm="¿Cancelar esta cita? El historial se conservará.">
+                                        <button type="submit" class="btn btn-danger btn-sm">Cancelar</button>
+                                    </form>
+                                </div>
+                                <span class="muted" th:unless="${c.estado == 'Pendiente'}">—</span>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p class="empty" th:if="${citas.isEmpty()}">No se encontraron citas con los filtros aplicados.</p>
+            </section>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: modal}"></div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

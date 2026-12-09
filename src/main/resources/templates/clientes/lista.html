@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: sidebar(${activo})}"></aside>
+    <div class="main">
+        <header th:replace="~{fragments/layout :: topbar}"></header>
+        <main class="content">
+            <div class="page-head">
+                <div>
+                    <h1 th:text="${pageTitle}">Clientes</h1>
+                    <p th:text="${pageSubtitle}">Registro de clientes</p>
+                </div>
+                <a class="btn btn-primary" th:href="@{/clientes/nuevo}">+ Nuevo cliente</a>
+            </div>
+            <div th:replace="~{fragments/layout :: flash}"></div>
+
+            <form class="filters" method="get" th:action="@{/clientes}">
+                <input type="text" name="q" th:value="${q}" placeholder="Buscar por nombre, correo o teléfono">
+                <select name="estado">
+                    <option value="todos" th:selected="${estado == 'todos'}">Todos</option>
+                    <option value="activos" th:selected="${estado == 'activos'}">Activos</option>
+                    <option value="inactivos" th:selected="${estado == 'inactivos'}">Inactivos</option>
+                </select>
+                <button type="submit" class="btn btn-ghost">Buscar</button>
+            </form>
+
+            <section class="card">
+                <div class="table-wrap" th:if="${!clientes.isEmpty()}">
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>Cliente</th>
+                            <th>Teléfono</th>
+                            <th>Correo</th>
+                            <th>Dirección</th>
+                            <th>Registro</th>
+                            <th>Estado</th>
+                            <th class="col-actions">Acciones</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="c : ${clientes}">
+                            <td th:text="${c.nombreCompleto}">Nombre</td>
+                            <td th:text="${c.clienteTelefono}">555</td>
+                            <td th:text="${c.clienteCorreo}">correo</td>
+                            <td th:text="${c.clienteDireccion}">direccion</td>
+                            <td th:text="${c.fechaRegistroTexto}">01/01/2026</td>
+                            <td>
+                                <span class="badge badge-ok" th:if="${c.activa}">Activo</span>
+                                <span class="badge badge-off" th:unless="${c.activa}">Inactivo</span>
+                            </td>
+                            <td class="col-actions">
+                                <div class="row-actions">
+                                    <a class="btn btn-ghost btn-sm" th:href="@{/clientes/{id}/editar(id=${c.clienteId})}">Editar</a>
+                                    <form method="post" th:action="@{/clientes/{id}/estado(id=${c.clienteId})}"
+                                          th:attr="data-confirm=${c.activa ? '¿Desactivar al cliente?' : '¿Reactivar al cliente?'}">
+                                        <input type="hidden" name="activo" th:value="${!c.activa}">
+                                        <button type="submit" class="btn btn-sm"
+                                                th:classappend="${c.activa} ? 'btn-danger' : 'btn-accent'"
+                                                th:text="${c.activa} ? 'Desactivar' : 'Reactivar'">Desactivar</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p class="empty" th:if="${clientes.isEmpty()}">No se encontraron clientes con los filtros aplicados.</p>
+            </section>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: modal}"></div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

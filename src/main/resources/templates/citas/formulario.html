@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: sidebar(${activo})}"></aside>
+    <div class="main">
+        <header th:replace="~{fragments/layout :: topbar}"></header>
+        <main class="content">
+            <div class="page-head">
+                <div>
+                    <h1 th:text="${pageTitle}">Nueva cita</h1>
+                    <p th:text="${pageSubtitle}">Agendar una cita para una mascota</p>
+                </div>
+                <a class="btn btn-ghost" th:href="@{/citas}">Volver</a>
+            </div>
+            <div th:replace="~{fragments/layout :: flash}"></div>
+
+            <section class="card form-card">
+                <p class="hint">Al agendar, el sistema comprobará la disponibilidad del personal y evitará
+                    horarios duplicados para la misma mascota.</p>
+                <form method="post" th:action="@{/citas}" th:object="${form}">
+                    <div class="form-grid">
+                        <div class="field field-wide">
+                            <label for="mascotaId">Mascota *</label>
+                            <select id="mascotaId" th:field="*{mascotaId}">
+                                <option value="">Seleccione una mascota</option>
+                                <option th:each="m : ${mascotas}" th:value="${m.id}" th:text="${m.texto}">Mascota</option>
+                            </select>
+                            <span class="error" th:if="${#fields.hasErrors('mascotaId')}" th:errors="*{mascotaId}"></span>
+                        </div>
+                        <div class="field field-wide">
+                            <label for="personalId">Personal *</label>
+                            <select id="personalId" th:field="*{personalId}">
+                                <option value="">Seleccione un veterinario o asistente</option>
+                                <option th:each="p : ${personal}" th:value="${p.id}" th:text="${p.texto}">Personal</option>
+                            </select>
+                            <span class="error" th:if="${#fields.hasErrors('personalId')}" th:errors="*{personalId}"></span>
+                        </div>
+                        <div class="field">
+                            <label for="fecha">Fecha *</label>
+                            <input id="fecha" type="date" th:field="*{fecha}">
+                            <span class="error" th:if="${#fields.hasErrors('fecha')}" th:errors="*{fecha}"></span>
+                        </div>
+                        <div class="field">
+                            <label for="hora">Hora *</label>
+                            <input id="hora" type="time" th:field="*{hora}">
+                            <span class="error" th:if="${#fields.hasErrors('hora')}" th:errors="*{hora}"></span>
+                        </div>
+                        <div class="field field-wide">
+                            <label for="motivo">Motivo *</label>
+                            <textarea id="motivo" rows="3" th:field="*{motivo}" maxlength="150"
+                                      placeholder="Motivo de la consulta"></textarea>
+                            <span class="error" th:if="${#fields.hasErrors('motivo')}" th:errors="*{motivo}"></span>
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <a class="btn btn-ghost" th:href="@{/citas}">Cancelar</a>
+                        <button type="submit" class="btn btn-primary">Agendar cita</button>
+                    </div>
+                </form>
+            </section>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: modal}"></div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

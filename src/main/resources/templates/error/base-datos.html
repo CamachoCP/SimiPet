@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: sidebar('')}"></aside>
+    <div class="main">
+        <header th:replace="~{fragments/layout :: topbar}"></header>
+        <main class="content">
+            <div class="page-head">
+                <div>
+                    <h1 th:text="${pageTitle}">Servicio no disponible</h1>
+                    <p th:text="${pageSubtitle}">No fue posible obtener la información en este momento</p>
+                </div>
+            </div>
+            <section class="card error-card">
+                <span class="error-icon">!</span>
+                <h2>No se pudo acceder a la información</h2>
+                <p class="error-message" th:text="${mensaje}">Mensaje de error</p>
+                <p class="hint">No fue posible conectarse con el servicio de información. Intente nuevamente
+                    en unos minutos; si el problema continúa, comuníquese con el administrador del sistema.</p>
+                <div class="form-actions">
+                    <a class="btn btn-primary" th:href="@{/}">Volver al inicio</a>
+                </div>
+            </section>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

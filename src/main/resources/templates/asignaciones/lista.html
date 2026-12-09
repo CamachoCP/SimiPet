@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: sidebar(${activo})}"></aside>
+    <div class="main">
+        <header th:replace="~{fragments/layout :: topbar}"></header>
+        <main class="content">
+            <div class="page-head">
+                <div>
+                    <h1 th:text="${pageTitle}">Asignación de personal</h1>
+                    <p th:text="${pageSubtitle}">Asignar veterinarios y asistentes a las citas pendientes</p>
+                </div>
+                <a class="btn btn-ghost" th:href="@{/citas}">Ver citas</a>
+            </div>
+            <div th:replace="~{fragments/layout :: flash}"></div>
+
+            <div class="notice notice-warn" th:if="${sinPersonal > 0}">
+                <strong th:text="${sinPersonal}">0</strong> cita(s) pendiente(s) no tienen personal asignado.
+            </div>
+
+            <form class="filters" method="get" th:action="@{/asignaciones}">
+                <select name="filtro">
+                    <option value="todas" th:selected="${filtro == 'todas'}">Todas las citas pendientes</option>
+                    <option value="sin" th:selected="${filtro == 'sin'}">Solo sin personal</option>
+                    <option value="con" th:selected="${filtro == 'con'}">Solo con personal</option>
+                </select>
+                <button type="submit" class="btn btn-ghost">Filtrar</button>
+            </form>
+
+            <section class="card">
+                <div class="table-wrap" th:if="${!pendientes.isEmpty()}">
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Hora</th>
+                            <th>Mascota</th>
+                            <th>Cliente</th>
+                            <th>Motivo</th>
+                            <th>Personal actual</th>
+                            <th class="col-actions">Asignar</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="c : ${pendientes}" th:with="opciones=${disponibles[c.citaId]}">
+                            <td th:text="${c.fechaTexto}">01/01/2026</td>
+                            <td th:text="${c.hora}">09:00</td>
+                            <td th:text="${c.mascotaNombre}">Firulais</td>
+                            <td>
+                                <span th:text="${c.clienteNombre}">Cliente</span>
+                                <span class="cell-sub" th:text="${c.telefonoCliente}">555</span>
+                            </td>
+                            <td th:text="${c.motivo}">Consulta</td>
+                            <td>
+                                <span th:if="${c.conPersonal}" th:text="${c.personalAsignado}">Dra. Pérez</span>
+                                <span th:unless="${c.conPersonal}" class="badge badge-warn">Sin personal</span>
+                            </td>
+                            <td class="col-actions">
+                                <form class="inline-form" method="post" th:action="@{/asignaciones}">
+                                    <input type="hidden" name="citaId" th:value="${c.citaId}">
+                                    <select name="personalId" required th:disabled="${#lists.isEmpty(opciones)}">
+                                        <option value="">Seleccione personal</option>
+                                        <option th:each="o : ${opciones}" th:value="${o.id}" th:text="${o.texto}">Personal</option>
+                                        <option th:if="${#lists.isEmpty(opciones)}" value="">Sin personal disponible</option>
+                                    </select>
+                                    <button type="submit" class="btn btn-accent btn-sm"
+                                            th:disabled="${#lists.isEmpty(opciones)}">Asignar</button>
+                                </form>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p class="empty" th:if="${pendientes.isEmpty()}">No hay citas pendientes con el filtro seleccionado.</p>
+            </section>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: modal}"></div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

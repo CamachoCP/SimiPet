@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title} + ' · SimiPet'">SimiPet</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+
+<aside class="sidebar" th:fragment="sidebar(activo)" id="sidebar">
+    <div class="brand">
+        <span class="brand-mark">SP</span>
+        <span class="brand-name">SimiPet</span>
+    </div>
+    <nav class="nav">
+        <span class="nav-section">General</span>
+        <a class="nav-item" th:classappend="${activo == 'inicio'} ? 'active'" th:href="@{/}">
+            <span class="nav-icon">◈</span> Inicio
+        </a>
+        <a class="nav-item" th:classappend="${activo == 'clientes'} ? 'active'" th:href="@{/clientes}">
+            <span class="nav-icon">👤</span> Clientes
+        </a>
+        <a class="nav-item" th:classappend="${activo == 'mascotas'} ? 'active'" th:href="@{/mascotas}">
+            <span class="nav-icon">🐾</span> Mascotas
+        </a>
+        <a class="nav-item" th:classappend="${activo == 'personal'} ? 'active'" th:href="@{/personal}">
+            <span class="nav-icon">⚕</span> Personal
+        </a>
+
+        <span class="nav-section">Operación</span>
+        <a class="nav-item" th:classappend="${activo == 'citas'} ? 'active'" th:href="@{/citas}">
+            <span class="nav-icon">🗓</span> Citas
+        </a>
+        <a class="nav-item" th:classappend="${activo == 'asignaciones'} ? 'active'" th:href="@{/asignaciones}">
+            <span class="nav-icon">🧩</span> Asignación de personal
+        </a>
+        <a class="nav-item" th:classappend="${activo == 'diagnosticos'} ? 'active'" th:href="@{/diagnosticos}">
+            <span class="nav-icon">🩺</span> Diagnósticos
+        </a>
+        <a class="nav-item" th:classappend="${activo == 'servicios'} ? 'active'" th:href="@{/servicios}">
+            <span class="nav-icon">💉</span> Servicios
+        </a>
+        <a class="nav-item" th:classappend="${activo == 'servicios-aplicados'} ? 'active'" th:href="@{/servicios-aplicados}">
+            <span class="nav-icon">📋</span> Servicios aplicados
+        </a>
+        <a class="nav-item" th:classappend="${activo == 'historial'} ? 'active'" th:href="@{/historial}">
+            <span class="nav-icon">📚</span> Historial clínico
+        </a>
+        <a class="nav-item" th:classappend="${activo == 'reportes'} ? 'active'" th:href="@{/reportes}">
+            <span class="nav-icon">📊</span> Reportes
+        </a>
+    </nav>
+    <div class="sidebar-foot">
+        <span>Hospital veterinario</span>
+        <span th:text="'© ' + ${anioActual}">© 2026</span>
+    </div>
+</aside>
+
+<header class="topbar" th:fragment="topbar">
+    <button type="button" class="menu-toggle" data-menu-toggle aria-label="Abrir menú">☰</button>
+    <div class="topbar-info">
+        <span class="topbar-title">Panel de gestión</span>
+        <span class="topbar-date" th:text="${fechaActual}">Fecha</span>
+    </div>
+    <span class="topbar-badge">SimiPet · Gestión veterinaria</span>
+</header>
+
+<div th:fragment="flash">
+    <div class="flash flash-success" th:if="${mensajeExito}" role="status">
+        <span th:text="${mensajeExito}">Mensaje</span>
+        <button type="button" class="flash-close" data-flash-close aria-label="Cerrar">×</button>
+    </div>
+    <div class="flash flash-error" th:if="${mensajeError}" role="alert">
+        <span th:text="${mensajeError}">Mensaje</span>
+        <button type="button" class="flash-close" data-flash-close aria-label="Cerrar">×</button>
+    </div>
+</div>
+
+<div class="modal" th:fragment="modal" id="confirm-modal" aria-hidden="true">
+    <div class="modal-backdrop" data-modal-cancel></div>
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+        <h2 id="confirm-title">Confirmar acción</h2>
+        <p id="confirm-text">¿Está seguro de continuar?</p>
+        <div class="modal-actions">
+            <button type="button" class="btn btn-ghost" data-modal-cancel>Cancelar</button>
+            <button type="button" class="btn btn-danger" data-modal-accept>Confirmar</button>
+        </div>
+    </div>
+</div>
+
+<th:block th:fragment="scripts">
+    <script th:src="@{/js/app.js}"></script>
+</th:block>
+
+</body>
+</html>

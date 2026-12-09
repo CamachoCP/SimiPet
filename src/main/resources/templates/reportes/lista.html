@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: sidebar(${activo})}"></aside>
+    <div class="main">
+        <header th:replace="~{fragments/layout :: topbar}"></header>
+        <main class="content">
+            <div class="page-head">
+                <div>
+                    <h1 th:text="${pageTitle}">Reportes</h1>
+                    <p th:text="${pageSubtitle}">Consultas y resúmenes del hospital veterinario</p>
+                </div>
+            </div>
+            <div th:replace="~{fragments/layout :: flash}"></div>
+
+            <nav class="tabs" aria-label="Tipos de reporte">
+                <a class="tab" th:classappend="${tipo == 'clientes'} ? 'active'" th:href="@{/reportes(tipo='clientes')}">Clientes y mascotas</a>
+                <a class="tab" th:classappend="${tipo == 'mascotas'} ? 'active'" th:href="@{/reportes(tipo='mascotas')}">Mascotas y dueños</a>
+                <a class="tab" th:classappend="${tipo == 'historial'} ? 'active'" th:href="@{/reportes(tipo='historial')}">Historial clínico</a>
+                <a class="tab" th:classappend="${tipo == 'citas'} ? 'active'" th:href="@{/reportes(tipo='citas')}">Citas y personal</a>
+                <a class="tab" th:classappend="${tipo == 'diagnosticos'} ? 'active'" th:href="@{/reportes(tipo='diagnosticos')}">Diagnósticos frecuentes</a>
+                <a class="tab" th:classappend="${tipo == 'tratamientos'} ? 'active'" th:href="@{/reportes(tipo='tratamientos')}">Tratamientos</a>
+                <a class="tab" th:classappend="${tipo == 'personal'} ? 'active'" th:href="@{/reportes(tipo='personal')}">Resumen de personal</a>
+            </nav>
+
+            <form class="filters" method="get" th:action="@{/reportes}">
+                <input type="hidden" name="tipo" th:value="${tipo}">
+                <input type="text" name="q" th:value="${q}" placeholder="Filtrar resultados">
+                <select name="estado" th:if="${tipo == 'citas'}">
+                    <option value="todas" th:selected="${estado == 'todas'}">Todas las citas</option>
+                    <option value="Pendiente" th:selected="${estado == 'Pendiente'}">Pendientes</option>
+                    <option value="Completada" th:selected="${estado == 'Completada'}">Completadas</option>
+                    <option value="Cancelada" th:selected="${estado == 'Cancelada'}">Canceladas</option>
+                </select>
+                <button type="submit" class="btn btn-ghost">Consultar</button>
+            </form>
+
+            <section class="card" th:switch="${tipo}">
+                <div th:case="'clientes'">
+                    <div class="card-head">
+                        <h2>Clientes y mascotas</h2>
+                        <span class="muted" th:text="${#lists.size(clientes)} + ' registro(s)'">0 registros</span>
+                    </div>
+                    <div class="table-wrap" th:if="${!clientes.isEmpty()}">
+                        <table>
+                            <thead>
+                            <tr>
+                                <th>Cliente</th>
+                                <th>Teléfono</th>
+                                <th>Correo</th>
+                                <th>Dirección</th>
+                                <th>Registro</th>
+                                <th>Mascotas</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="c : ${clientes}">
+                                <td th:text="${c.nombreCompleto}">Cliente</td>
+                                <td th:text="${c.telefono}">555</td>
+                                <td th:text="${c.correo}">correo</td>
+                                <td th:text="${c.direccion}">direccion</td>
+                                <td th:text="${c.fechaRegistroTexto}">01/01/2026</td>
+                                <td th:text="${c.totalMascotas}">1</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p class="empty" th:if="${clientes.isEmpty()}">No hay registros para mostrar.</p>
+                </div>
+
+                <div th:case="'mascotas'">
+                    <div class="card-head">
+                        <h2>Mascotas y dueños</h2>
+                        <span class="muted" th:text="${#lists.size(mascotas)} + ' registro(s)'">0 registros</span>
+                    </div>
+                    <div class="table-wrap" th:if="${!mascotas.isEmpty()}">
+                        <table>
+                            <thead>
+                            <tr>
+                                <th>Mascota</th>
+                                <th>Especie</th>
+                                <th>Sexo</th>
+                                <th>Edad</th>
+                                <th>Dueño</th>
+                                <th>Teléfono</th>
+                                <th>Correo</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="m : ${mascotas}">
+                                <td th:text="${m.nombreMascota}">Firulais</td>
+                                <td th:text="${m.especie}">Perro</td>
+                                <td th:text="${m.sexoDescripcion}">Macho</td>
+                                <td th:text="${m.edad}">3</td>
+                                <td th:text="${m.nombreDueno}">Cliente</td>
+                                <td th:text="${m.telefonoDueno}">555</td>
+                                <td th:text="${m.correoDueno}">correo</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p class="empty" th:if="${mascotas.isEmpty()}">No hay registros para mostrar.</p>
+                </div>
+
+                <div th:case="'historial'">
+                    <div class="card-head">
+                        <h2>Historial clínico</h2>
+                        <span class="muted" th:text="${#lists.size(historial)} + ' registro(s)'">0 registros</span>
+                    </div>
+                    <div class="table-wrap" th:if="${!historial.isEmpty()}">
+                        <table>
+                            <thead>
+                            <tr>
+                                <th>Fecha</th>
+                                <th>Hora</th>
+                                <th>Mascota</th>
+                                <th>Dueño</th>
+                                <th>Motivo</th>
+                                <th>Estado</th>
+                                <th>Diagnóstico</th>
+                                <th>Servicio</th>
+                                <th>Indicación</th>
+                                <th>Dosis</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="r : ${historial}">
+                                <td th:text="${r.fechaCitaTexto}">01/01/2026</td>
+                                <td th:text="${r.horaCita}">09:00</td>
+                                <td th:text="${r.nombreMascota}">Firulais</td>
+                                <td th:text="${r.nombreDueno}">Cliente</td>
+                                <td th:text="${r.motivoCita}">Consulta</td>
+                                <td th:text="${r.estadoCita}">Completada</td>
+                                <td class="cell-long" th:text="${r.diagnostico}">Diagnóstico</td>
+                                <td th:text="${r.servicioAplicado}">Servicio</td>
+                                <td class="cell-long" th:text="${r.indicacion}">Indicación</td>
+                                <td th:text="${r.dosis}">Dosis</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p class="empty" th:if="${historial.isEmpty()}">No hay registros para mostrar.</p>
+                </div>
+
+                <div th:case="'citas'">
+                    <div class="card-head">
+                        <h2>Citas y personal</h2>
+                        <span class="muted" th:text="${#lists.size(citas)} + ' registro(s)'">0 registros</span>
+                    </div>
+                    <div class="table-wrap" th:if="${!citas.isEmpty()}">
+                        <table>
+                            <thead>
+                            <tr>
+                                <th>Fecha</th>
+                                <th>Hora</th>
+                                <th>Mascota</th>
+                                <th>Dueño</th>
+                                <th>Motivo</th>
+                                <th>Estado</th>
+                                <th>Personal</th>
+                                <th>Cargo</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="c : ${citas}">
+                                <td th:text="${c.fechaCitaTexto}">01/01/2026</td>
+                                <td th:text="${c.horaCita}">09:00</td>
+                                <td th:text="${c.nombreMascota}">Firulais</td>
+                                <td th:text="${c.nombreDueno}">Cliente</td>
+                                <td th:text="${c.motivo}">Consulta</td>
+                                <td th:text="${c.estado}">Pendiente</td>
+                                <td th:text="${c.nombrePersonal != null ? c.nombrePersonal : 'Sin personal'}">Personal</td>
+                                <td th:text="${c.cargo != null ? c.cargo : '—'}">Cargo</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p class="empty" th:if="${citas.isEmpty()}">No hay registros para mostrar.</p>
+                </div>
+
+                <div th:case="'diagnosticos'">
+                    <div class="card-head">
+                        <h2>Diagnósticos frecuentes</h2>
+                        <span class="muted" th:text="${#lists.size(diagnosticos)} + ' registro(s)'">0 registros</span>
+                    </div>
+                    <div class="table-wrap" th:if="${!diagnosticos.isEmpty()}">
+                        <table>
+                            <thead>
+                            <tr>
+                                <th>Diagnóstico</th>
+                                <th>Total de casos</th>
+                                <th>Primer registro</th>
+                                <th>Último registro</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="d : ${diagnosticos}">
+                                <td class="cell-long" th:text="${d.diagnostico}">Diagnóstico</td>
+                                <td th:text="${d.totalCasos}">1</td>
+                                <td th:text="${d.primerRegistroTexto}">01/01/2026</td>
+                                <td th:text="${d.ultimoRegistroTexto}">01/01/2026</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p class="empty" th:if="${diagnosticos.isEmpty()}">No hay registros para mostrar.</p>
+                </div>
+
+                <div th:case="'tratamientos'">
+                    <div class="card-head">
+                        <h2>Tratamientos por diagnóstico</h2>
+                        <span class="muted" th:text="${#lists.size(tratamientos)} + ' registro(s)'">0 registros</span>
+                    </div>
+                    <div class="table-wrap" th:if="${!tratamientos.isEmpty()}">
+                        <table>
+                            <thead>
+                            <tr>
+                                <th>Fecha</th>
+                                <th>Diagnóstico</th>
+                                <th>Mascota</th>
+                                <th>Servicio</th>
+                                <th>Indicación</th>
+                                <th>Dosis</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="t : ${tratamientos}">
+                                <td th:text="${t.fechaDiagnosticoTexto}">01/01/2026</td>
+                                <td class="cell-long" th:text="${t.diagnostico}">Diagnóstico</td>
+                                <td th:text="${t.nombreMascota}">Firulais</td>
+                                <td th:text="${t.servicio}">Servicio</td>
+                                <td class="cell-long" th:text="${t.indicacion}">Indicación</td>
+                                <td th:text="${t.dosis}">Dosis</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p class="empty" th:if="${tratamientos.isEmpty()}">No hay registros para mostrar.</p>
+                </div>
+
+                <div th:case="'personal'">
+                    <div class="card-head">
+                        <h2>Resumen de personal</h2>
+                        <span class="muted" th:text="${#lists.size(personal)} + ' registro(s)'">0 registros</span>
+                    </div>
+                    <div class="table-wrap" th:if="${!personal.isEmpty()}">
+                        <table>
+                            <thead>
+                            <tr>
+                                <th>Personal</th>
+                                <th>Cargo</th>
+                                <th>Teléfono</th>
+                                <th>Correo</th>
+                                <th>Citas asignadas</th>
+                                <th>Completadas</th>
+                                <th>Pendientes</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="p : ${personal}">
+                                <td th:text="${p.nombrePersonal}">Personal</td>
+                                <td th:text="${p.cargo}">Veterinario</td>
+                                <td th:text="${p.telefono}">555</td>
+                                <td th:text="${p.correo}">correo</td>
+                                <td th:text="${p.totalCitasAsignadas}">0</td>
+                                <td th:text="${p.citasCompletadas}">0</td>
+                                <td th:text="${p.citasPendientes}">0</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p class="empty" th:if="${personal.isEmpty()}">No hay registros para mostrar.</p>
+                </div>
+            </section>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: modal}"></div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: sidebar(${activo})}"></aside>
+    <div class="main">
+        <header th:replace="~{fragments/layout :: topbar}"></header>
+        <main class="content">
+            <div class="page-head">
+                <div>
+                    <h1 th:text="${pageTitle}">Historial clínico</h1>
+                    <p th:text="${pageSubtitle}">Citas, diagnósticos y tratamientos por mascota</p>
+                </div>
+                <a class="btn btn-ghost" th:href="@{/reportes(tipo='historial')}">Ver reporte</a>
+            </div>
+            <div th:replace="~{fragments/layout :: flash}"></div>
+
+            <form class="filters" method="get" th:action="@{/historial}">
+                <input type="text" name="q" th:value="${q}" placeholder="Buscar por mascota, dueño o diagnóstico">
+                <select name="mascotaId">
+                    <option value="">Todas las mascotas</option>
+                    <option th:each="m : ${mascotas}" th:value="${m.id}" th:text="${m.texto}"
+                            th:selected="${mascotaId != null and mascotaId == m.id}">Mascota</option>
+                </select>
+                <select name="estado">
+                    <option value="todas" th:selected="${estado == 'todas'}">Todas las citas</option>
+                    <option value="Pendiente" th:selected="${estado == 'Pendiente'}">Pendientes</option>
+                    <option value="Completada" th:selected="${estado == 'Completada'}">Completadas</option>
+                    <option value="Cancelada" th:selected="${estado == 'Cancelada'}">Canceladas</option>
+                </select>
+                <button type="submit" class="btn btn-ghost">Buscar</button>
+            </form>
+
+            <section class="card">
+                <div class="table-wrap" th:if="${!registros.isEmpty()}">
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Hora</th>
+                            <th>Mascota</th>
+                            <th>Dueño</th>
+                            <th>Motivo</th>
+                            <th>Estado</th>
+                            <th>Diagnóstico</th>
+                            <th>Servicio aplicado</th>
+                            <th>Indicación y dosis</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="r : ${registros}">
+                            <td th:text="${r.fechaCitaTexto}">01/01/2026</td>
+                            <td th:text="${r.horaCita}">09:00</td>
+                            <td>
+                                <span th:text="${r.nombreMascota}">Firulais</span>
+                                <span class="cell-sub" th:text="${r.especie}">Perro</span>
+                            </td>
+                            <td th:text="${r.nombreDueno}">Cliente</td>
+                            <td th:text="${r.motivoCita}">Consulta</td>
+                            <td>
+                                <span class="badge badge-warn" th:if="${r.estadoCita == 'Pendiente'}">Pendiente</span>
+                                <span class="badge badge-ok" th:if="${r.estadoCita == 'Completada'}">Completada</span>
+                                <span class="badge badge-off" th:if="${r.estadoCita == 'Cancelada'}">Cancelada</span>
+                            </td>
+                            <td>
+                                <span th:if="${r.diagnostico != null}">
+                                    <span class="cell-sub" th:text="${r.fechaDiagnosticoTexto}">01/01/2026</span>
+                                    <span class="cell-long" th:text="${r.diagnostico}">Diagnóstico</span>
+                                </span>
+                                <span class="muted" th:if="${r.diagnostico == null}">Sin diagnóstico</span>
+                            </td>
+                            <td th:text="${r.servicioAplicado != null ? r.servicioAplicado : '—'}">Servicio</td>
+                            <td class="cell-long">
+                                <span th:if="${r.indicacion != null}" th:text="${r.indicacion}">Indicación</span>
+                                <span class="cell-sub" th:if="${r.dosis != null}" th:text="${r.dosis}">Dosis</span>
+                                <span class="muted" th:if="${r.indicacion == null and r.dosis == null}">—</span>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p class="empty" th:if="${registros.isEmpty()}">No se encontraron registros clínicos con los filtros aplicados.</p>
+            </section>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: modal}"></div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>
